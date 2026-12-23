@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <meta name="theme-color" content="#083344" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MS UCM 2027" />
+  <title>EgyptAir Load Control &amp; UCM 2027 v8</title>
+  <link id="dynamic-manifest" rel="manifest" href="" />
+  <link id="apple-icon-link" rel="apple-touch-icon" href="" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(155deg, #0b2239 0%, #0e7490 48%, #083344 100%);
+      color: #f8fafc;
+    }
+    .font-mono { font-family: 'JetBrains Mono', monospace !important; }
+    .ltr { direction: ltr; text-align: left; }
+    .upper-inp { text-transform: uppercase; }
+
+    .app-container {
+      width: 100%;
+      max-width: 960px;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app-screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding: 8px 12px 68px;
+      gap: 8px;
+      overflow-y: auto;
+      min-height: 0;
+    }
+    .app-screen.active { display: flex; }
+
+    .framed-card {
+      background: linear-gradient(180deg, rgba(11, 34, 57, 0.94) 0%, rgba(8, 51, 68, 0.97) 100%);
+      border: 2px solid rgba(56, 189, 248, 0.65);
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+    .framed-yellow {
+      border: 2px solid #facc15 !important;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(250, 204, 21, 0.25) !important;
+    }
+
+    .app-input {
+      width: 100%;
+      border-radius: 10px;
+      background: #062133;
+      border: 1.5px solid #38bdf8;
+      color: #f8fafc;
+      padding: 7px 10px;
+      outline: none;
+      font-size: 13px;
+    }
+    .app-input:focus {
+      border-color: #facc15;
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.25);
+    }
+    .input-error {
+      border-color: #ef4444 !important;
+      background: #450a0a !important;
+      color: #fecaca !important;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35) !important;
+    }
+
+    .btn-desk {
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 8px 10px;
+      border-width: 2px;
+      border-style: solid;
+      transition: transform 0.08s ease, filter 0.12s ease;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.2);
+      cursor: pointer;
+    }
+    .btn-desk:active { transform: translateY(1px); filter: brightness(0.95); }
+    .btn-yellow { background: linear-gradient(180deg, #fde047 0%, #eab308 100%); border-color: #fef08a; color: #0b2239; }
+    .btn-teal { background: linear-gradient(180deg, #2dd4bf 0%, #0d9488 100%); border-color: #99f6e4; color: #042f2e; }
+    .btn-cyan { background: linear-gradient(180deg, #22d3ee 0%, #0284c7 100%); border-color: #a5f3fc; color: #082f49; }
+    .btn-navy { background: linear-gradient(180deg, #0e4f6e 0%, #0b2239 100%); border-color: #38bdf8; color: #e0f2fe; }
+    .btn-red { background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%); border-color: #fca5a5; color: #ffffff; }
+    .btn-wa { background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%); border-color: #bbf7d0; color: #052e16; }
+
+    .lir-hold-frame {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      background: linear-gradient(180deg, rgba(6, 40, 56, 0.96) 0%, rgba(11, 34, 57, 0.98) 100%);
+      border: 2px solid #22d3ee;
+      border-radius: 14px;
+      padding: 8px;
+    }
+    .bay-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.15fr;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .bay-row-single { display: grid; grid-template-columns: 1fr; gap: 6px; margin-bottom: 6px; }
+    .lir-slot {
+      border-radius: 10px;
+      padding: 6px 4px;
+      min-height: 52px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+    }
+    .slot-empty { background: rgba(6, 33, 51, 0.9); border: 1.5px dashed #7dd3fc; color: #bae6fd; }
+    .slot-loaded { background: linear-gradient(180deg, #0d9488 0%, #115e59 100%); border: 2px solid #5eead4; color: #f0fdfa; }
+    .slot-pallet { background: linear-gradient(180deg, #ca8a04 0%, #854d0e 100%); border: 2px solid #fde047; color: #fef9c3; }
+    .slot-blocked { background: rgba(30, 41, 59, 0.65); border: 1.5px dashed #64748b; color: #94a3b8; opacity: 0.65; }
+    .slot-nil { background: #334155; border: 2px solid #cbd5e1; color: #f8fafc; }
+    .slot-dmg { background: #9f1239; border: 2px solid #fb7185; color: #ffe4e6; }
+
+    .lir-paper {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      background: #ffffff;
+      color: #0f172a;
+      border: 2px solid #0b2239;
+      border-radius: 10px;
+      padding: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      direction: ltr;
+      text-align: left;
+    }
+    .lir-paper table { width: 100%; border-collapse: collapse; font-size: 9.5px; }
+    .lir-paper th, .lir-paper td { border: 1.5px solid #0b2239; padding: 3px; text-align: center; }
+    .lir-paper .sec-head { background: #0b2239; color: #facc15; font-weight: 800; }
+    .lir-paper .sub-head { background: #cffafe; color: #083344; font-weight: 800; }
+    .lir-paper .filled-cell { background: #ccfbf1; color: #0f766e; font-weight: 800; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 960px;
+      height: 60px;
+      background: rgba(8, 51, 68, 0.98);
+      backdrop-filter: blur(12px);
+      border-top: 2px solid #facc15;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 4px;
+      z-index: 50;
+    }
+    .nav-btn {
+      flex: 1;
+      height: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #bae6fd;
+      background: transparent;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+    .nav-btn.active {
+      color: #0b2239;
+      background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+      border-color: #fef08a;
+    }
+
+    #toast-box {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      width: 92%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+<div id="toast-box"></div>
+
+<!-- MODAL GUIDE FOR MOBILE INSTALL -->
+<div id="install-modal" class="hidden fixed inset-0 z-[100] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="framed-card framed-yellow w-full max-w-sm p-4 flex flex-col gap-3 text-right">
+    <div class="flex items-center justify-between border-b border-cyan-400/30 pb-2">
+      <h3 class="text-sm font-black text-yellow-300">📲 تثبيت التطبيق على الموبايل</h3>
+      <button id="btn-close-install" type="button" class="btn-desk btn-red px-2 py-0.5 text-[10px]">إغلاق</button>
+    </div>
+    <div class="text-xs leading-relaxed text-cyan-100 flex flex-col gap-2">
+      <div class="bg-[#062133] border border-cyan-400/40 rounded-xl p-2.5">
+        <div class="font-black text-teal-300 mb-1">🤖 أندرويد (Google Chrome):</div>
+        <ol class="list-decimal pr-4 space-y-1 text-[11px]">
+          <li>افتح رابط التطبيق في متصفح <b>Chrome</b> (يفضل رفعه على رابط https مجاني مثل GitHub Pages أو Netlify حتى يظهر زر التثبيت).</li>
+          <li>اضغط على الـ <b>3 نقاط (⋮)</b> في أعلى المتصفح.</li>
+          <li>اختر <b>"تثبيت التطبيق"</b> أو <b>"Add to Home screen"</b>.</li>
+        </ol>
+      </div>
+      <div class="bg-[#062133] border border-cyan-400/40 rounded-xl p-2.5">
+        <div class="font-black text-yellow-300 mb-1">🍎 آيفون (Safari):</div>
+        <ol class="list-decimal pr-4 space-y-1 text-[11px]">
+          <li>افتح الملف أو الرابط في متصفح <b>Safari</b>.</li>
+          <li>اضغط زر <b>المشاركة (Share ⬆)</b> أسفل الشاشة.</li>
+          <li>اختر <b>"إضافة إلى الشاشة الرئيسية"</b> (Add to Home Screen).</li>
+        </ol>
+      </div>
+      <p class="text-[10.5px] text-amber-200 font-bold text-center">ملاحظة: فتح ملف HTML محلي مباشرة لا يسمح بتثبيت تلقائي في أندرويد إلا بعد إضافته يدوياً للشاشة الرئيسية أو وضعه على رابط https.</p>
+    </div>
+  </div>
+</div>
+
+<div class="app-container">
+
+  <!-- 1. LOGIN -->
+  <section id="screen-login" class="app-screen active justify-center items-center" style="padding:16px;">
+    <div class="framed-card framed-yellow w-full max-w-md p-5 flex flex-col gap-4">
+      <div class="text-center flex flex-col items-center gap-1.5">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-yellow-300 to-cyan-400 text-[#0b2239] flex items-center justify-center font-mono font-black text-xl border-2 border-yellow-200 shadow">UCM</div>
+        <h1 class="text-lg font-black text-yellow-300">EgyptAir Load Control</h1>
+        <p class="text-[11px] font-bold text-cyan-100">نظام مراقبة التحميل وإصدار LIR / UCM — 2027 v8</p>
+      </div>
+      <form id="login-form" autocomplete="off" class="flex flex-col gap-3">
+        <div>
+          <label class="block text-xs font-extrabold text-cyan-100 mb-1">الكود الوظيفي (User ID)</label>
+          <input id="login-id" type="text" required autocomplete="off" class="app-input font-mono font-bold ltr upper-inp" />
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-cyan-100 mb-1">كلمة المرور (Password)</label>
+          <input id="login-pass" type="password" required autocomplete="off" class="app-input font-mono font-bold ltr" />
+        </div>
+        <p id="login-err" class="hidden text-xs font-bold text-red-100 bg-red-900 border-2 border-red-400 rounded-xl px-3 py-1.5 text-center"></p>
+        <button type="submit" class="btn-desk btn-yellow w-full py-3 text-sm">تسجيل الدخول</button>
+      </form>
+      <button id="btn-install-pwa" type="button" class="btn-desk btn-cyan w-full py-2 text-xs">📲 تثبيت التطبيق على الموبايل</button>
+    </div>
+  </section>
+
+  <!-- TOP BAR -->
+  <header id="app-topbar" class="hidden shrink-0 bg-[#0b2239]/95 border-b-2 border-yellow-400 px-3 py-1.5 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2 min-w-0">
+      <button id="btn-back" type="button" class="btn-desk btn-navy px-2.5 py-1 text-[11px]">← رجوع</button>
+      <div class="truncate">
+        <div id="topbar-title" class="text-xs font-black text-yellow-300 truncate">بيانات الرحلة</div>
+        <div id="topbar-user" class="text-[9.5px] font-mono text-cyan-200 truncate"></div>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <button id="btn-top-install" type="button" class="btn-desk btn-cyan px-2 py-1 text-[10px]">📲 تثبيت</button>
+      <button id="btn-logout" type="button" class="btn-desk btn-red px-2.5 py-1 text-[11px]">خروج</button>
+    </div>
+  </header>
+
+  <!-- 2. FLIGHT HEADER -->
+  <section id="screen-header" class="app-screen">
+    <div class="framed-card framed-yellow p-3 flex flex-col gap-2">
+      <div class="flex items-center justify-between border-b border-cyan-400/30 pb-1.5">
+        <h2 class="text-sm font-black text-yellow-300">بيانات الرحلة (Header)</h2>
+        <span id="hdr-ac-pill" class="px-2 py-0.5 rounded-full bg-cyan-900 border border-cyan-300 text-cyan-100 font-mono text-[10px] font-black">غير محدد</span>
+      </div>
+
+      <p id="flight-dup-err" class="hidden text-xs font-bold text-red-100 bg-red-900 border-2 border-red-400 rounded-xl px-3 py-1.5 text-center"></p>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[10px] font-bold text-cyan-100 mb-0.5">رقم الرحلة (Flight)</label>
+          <input id="inp-flight" type="text" placeholder="MS799" class="app-input font-mono font-bold text-yellow-300 ltr upper-inp" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-cyan-100 mb-0.5">التاريخ (Date)</label>
+          <input id="inp-date" type="text" placeholder="23/12/2026" class="app-input font-mono font-bold ltr" />
+        </div>
+
+        <!-- REG WITH FIXED SUG PREFIX -->
+        <div>
+          <label class="block text-[10px] font-bold text-cyan-100 mb-0.5">حرف الطائرة (ثابت SUG + حرفين)</label>
+          <div class="flex items-center" dir="ltr">
+            <span class="px-2.5 py-2 rounded-l-lg bg-cyan-900 border border-r-0 border-cyan-400 font-mono font-black text-xs text-yellow-300 select-none">SUG</span>
+            <input id="inp-reg-suffix" type="text" maxlength="2" placeholder="FZ" class="app-input rounded-l-none font-mono font-black text-teal-300 ltr upper-inp text-center" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-bold text-cyan-100 mb-0.5">النوبة (Shift)</label>
+          <select id="inp-shift" class="app-input font-mono font-bold text-yellow-200 ltr text-center">
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+          </select>
+        </div>
+
+        <!-- NEW FIELDS: STAND/POSITION & FLIGHT TIME -->
+        <div>
+          <label class="block text-[10px] font-bold text-cyan-100 mb-0.5">الموقع (Stand / Bay)</label>
+          <input id="inp-stand" type="text" placeholder="325 / F4" class="app-input font-mono font-bold text-amber-200 ltr upper-inp" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-cyan-100 mb-0.5">ميعاد الرحلة (STD / Time)</label>
+          <input id="inp-time" type="time" class="app-input font-mono font-bold text-cyan-200 ltr text-center" />
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-bold text-cyan-100 mb-0.5">المغادرة (Origin)</label>
+          <input id="inp-orig" type="text" maxlength="3" value="CAI" class="app-input font-mono font-bold text-teal-300 ltr upper-inp" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-cyan-100 mb-0.5">الوجهة (Dest — 3 chars)</label>
+          <input id="inp-dest" type="text" maxlength="3" placeholder="CDG" class="app-input font-mono font-bold text-sky-200 ltr upper-inp" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[10px] font-bold text-cyan-100 mb-0.5">الطراز (Aircraft Type — تلقائي من SUG + الحرفين)</label>
+        <select id="inp-ac-type" class="app-input font-mono font-bold text-yellow-200 ltr">
+          <option value="">-- Auto-Detect from Reg --</option>
+          <option value="A350-941">A350-941</option>
+          <option value="B777-300ER">B777-300ER</option>
+          <option value="A321-231">A321-231</option>
+          <option value="A330-243">A330-243</option>
+          <option value="A330-343">A330-343</option>
+          <option value="787-9">787-9 Dreamliner</option>
+          <option value="B737-800">B737-800</option>
+          <option value="B777F">B777F Freighter</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-cyan-100 mb-0.5">تعليمات خاصة (SI)</label>
+        <input id="inp-si" type="text" class="app-input text-xs font-mono text-yellow-200 ltr upper-inp" />
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button id="btn-go-holds" type="button" class="btn-desk btn-teal">فتح المخازن</button>
+        <button id="btn-new-flight" type="button" class="btn-desk btn-red">تفريغ الرحلة</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. HOLDS -->
+  <section id="screen-holds" class="app-screen">
+    <div class="framed-card px-2.5 py-1.5 flex items-center justify-between text-[11px] font-mono shrink-0">
+      <span id="hold-summary-flt" class="font-black text-yellow-300">-</span>
+      <span id="hold-summary-ac" class="font-bold text-cyan-100">-</span>
+      <span id="hold-summary-wt" class="font-bold text-teal-300">0 kg</span>
+    </div>
+    <div class="grid grid-cols-3 gap-2 w-full shrink-0">
+      <button type="button" data-hold-tab="fwd" class="hold-tab-btn btn-desk py-3 text-xs w-full">FWD</button>
+      <button type="button" data-hold-tab="aft" class="hold-tab-btn btn-desk py-3 text-xs w-full">AFT</button>
+      <button type="button" data-hold-tab="bulk" class="hold-tab-btn btn-desk py-3 text-xs w-full">BULK 5</button>
+    </div>
+    <div id="hold-diagram-area" class="lir-hold-frame" dir="ltr"></div>
+  </section>
+
+  <!-- 4. POSITION EDITOR -->
+  <section id="screen-position" class="app-screen" dir="ltr">
+    <div class="framed-card framed-yellow p-3.5 flex flex-col gap-2.5 max-w-xl w-full mx-auto">
+      <div class="flex items-center justify-between border-b border-cyan-400/30 pb-1.5">
+        <h2 class="text-sm font-black text-yellow-300">POSITION ENTRY</h2>
+        <span id="pos-screen-badge" class="px-3 py-0.5 rounded-lg bg-yellow-400 text-[#0b2239] font-mono font-black text-sm">31L</span>
+      </div>
+      <button id="btn-pos-camera" type="button" class="btn-desk btn-cyan w-full py-2.5">📷 SCAN BARCODE (CAMERA)</button>
+      <div id="pos-qr-reader" class="hidden w-full rounded-xl overflow-hidden border-2 border-cyan-300 bg-black"></div>
+      <p id="pos-err-msg" class="hidden text-xs font-bold text-red-100 bg-red-900 border-2 border-red-400 rounded-xl px-3 py-2 text-center"></p>
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <label class="block text-[10px] font-bold text-teal-300 mb-0.5">TYPE</label>
+          <select id="p-type" class="app-input text-xs font-mono font-bold px-1.5 py-2">
+            <option value="AKE">AKE</option><option value="PAG">PAG</option><option value="PLA">PLA</option>
+            <option value="PMC">PMC</option><option value="PAJ">PAJ</option><option value="AKH">AKH</option>
+            <option value="ALF">ALF</option><option value="QKE">QKE</option><option value="BULK">BULK</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-yellow-300 mb-0.5">SERIAL (5 DIGITS)</label>
+          <input id="p-serial" type="text" inputmode="numeric" maxlength="5" placeholder="00000" class="app-input text-sm font-mono font-bold text-center px-2 py-2" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-sky-300 mb-0.5">OWNER</label>
+          <input id="p-owner" type="text" maxlength="3" value="MS" class="app-input text-xs font-mono font-bold text-center px-2 py-2 upper-inp" />
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <div><label class="block text-[10px] font-bold text-yellow-300 mb-0.5">WEIGHT (KG)</label><input id="p-weight" type="number" min="0" class="app-input text-xs font-mono font-bold px-2 py-2" /></div>
+        <div><label class="block text-[10px] font-bold text-sky-300 mb-0.5">DEST</label><input id="p-dest" type="text" maxlength="3" class="app-input text-xs font-mono font-bold px-2 py-2 upper-inp" /></div>
+        <div>
+          <label class="block text-[10px] font-bold text-teal-300 mb-0.5">CODE</label>
+          <select id="p-code" class="app-input text-xs font-mono font-bold px-1.5 py-2">
+            <option value="B">B (Bag)</option><option value="C">C (Cargo)</option><option value="T">T (Trans)</option>
+            <option value="F">F (First)</option><option value="M">M (Mail)</option><option value="X">X (Empty)</option><option value="N">N (NIL)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1 border-t border-cyan-400/20">
+        <button id="p-clear" type="button" class="btn-desk btn-red py-2.5">CLEAR</button>
+        <button id="p-save" type="button" class="btn-desk btn-teal py-2.5">SAVE &amp; RETURN</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. FULL LIR -->
+  <section id="screen-lir" class="app-screen">
+    <div class="framed-card framed-yellow p-2.5 flex flex-col gap-2 flex-1 min-h-0">
+      <div class="flex items-center justify-between shrink-0">
+        <h2 class="text-xs font-black text-yellow-300">الناتج النهائي الرسمي (Full LIR)</h2>
+        <span id="lir-badge-ac" class="px-2 py-0.5 rounded bg-yellow-400 text-[#0b2239] font-mono text-[10px] font-black">-</span>
+      </div>
+      <div id="lir-full-preview" class="lir-paper"></div>
+      <div class="grid grid-cols-2 gap-2 shrink-0">
+        <button id="btn-save-lir-img" type="button" class="btn-desk btn-yellow py-2">حفظ صورة LIR</button>
+        <button id="btn-save-lir-shift" type="button" class="btn-desk btn-teal py-2">حفظ في السجل</button>
+        <a id="btn-wa-lir" href="#" target="_blank" rel="noopener" class="btn-desk btn-wa col-span-2 py-2 text-center no-underline">إرسال عبر WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. UCM TELEX (FULL SCREEN) -->
+  <section id="screen-ucm" class="app-screen" style="padding:4px 6px 66px;">
+    <div class="framed-card framed-yellow p-2 flex flex-col gap-1.5 flex-1 min-h-0">
+      <div class="flex items-center justify-between shrink-0 px-1">
+        <h2 class="text-xs font-black text-yellow-300">برقية UCM (AKE/PAG/PLA/PMC — 4 بالسطر)</h2>
+        <span id="ucm-pos-count" class="px-2 py-0.5 rounded-full bg-teal-500/30 border border-teal-300 text-teal-100 font-mono text-[10px] font-bold">0 ULD</span>
+      </div>
+      <textarea id="ucm-output" readonly class="flex-1 w-full min-h-0 rounded-xl bg-[#062133] border-2 border-cyan-300 p-2.5 font-mono text-xs font-bold text-teal-200 ltr outline-none leading-relaxed resize-none"></textarea>
+      <div class="grid grid-cols-2 gap-2 shrink-0">
+        <button id="btn-copy-ucm" type="button" class="btn-desk btn-teal py-2">نسخ UCM</button>
+        <a id="btn-whatsapp-ucm" href="#" target="_blank" rel="noopener" class="btn-desk btn-wa py-2 text-center no-underline">إرسال WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. HISTORY -->
+  <section id="screen-history" class="app-screen">
+    <div class="framed-card p-2.5 flex flex-col gap-2 flex-1 min-h-0">
+      <div class="flex items-center justify-between shrink-0">
+        <h2 class="text-xs font-black text-yellow-300">سجل الرحلات (بدون تكرار — مرتب بالتاريخ)</h2>
+        <span id="hist-count-badge" class="px-2 py-0.5 rounded-full bg-cyan-900 border border-cyan-400 text-[10px] font-mono text-cyan-200 font-bold">0 رحلة</span>
+      </div>
+      <div class="grid grid-cols-3 gap-1.5 shrink-0">
+        <input id="hist-search-code" type="text" placeholder="كود الموظف (الكل)" class="app-input text-xs font-mono ltr upper-inp" />
+        <input id="hist-search-flt" type="text" placeholder="الرحلة" class="app-input text-xs font-mono ltr upper-inp" />
+        <input id="hist-search-date" type="text" placeholder="23/12/2026" class="app-input text-xs font-mono ltr" />
+      </div>
+      <button id="btn-hist-filter" type="button" class="btn-desk btn-yellow w-full py-2 shrink-0">بحث / تحديث السجل</button>
+      <div id="hist-list" class="flex-1 min-h-0 overflow-y-auto flex flex-col gap-2"></div>
+    </div>
+  </section>
+
+  <!-- 8. ADMIN -->
+  <section id="screen-admin" class="app-screen">
+    <div class="framed-card framed-yellow p-3 flex flex-col gap-2 flex-1 min-h-0">
+      <h2 class="text-xs font-black text-yellow-300 shrink-0">إدارة الموظفين (Admin Only)</h2>
+      <div class="grid grid-cols-2 gap-1.5 shrink-0">
+        <input id="adm-u-id" type="text" placeholder="User Code" class="app-input text-xs font-mono ltr upper-inp" />
+        <input id="adm-u-name" type="text" placeholder="Officer Name" class="app-input text-xs font-bold upper-inp" />
+        <input id="adm-u-pass" type="text" placeholder="Password" class="app-input text-xs font-mono text-yellow-200 ltr" />
+        <select id="adm-u-role" class="app-input text-xs font-bold text-cyan-100">
+          <option value="user">Officer (User)</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <button id="btn-adm-save-user" type="button" class="btn-desk btn-yellow w-full py-2 shrink-0">إضافة / تعديل موظف</button>
+      <div id="adm-users-list" class="flex-1 min-h-0 overflow-y-auto flex flex-col gap-1.5"></div>
+    </div>
+  </section>
+
+  <!-- BOTTOM NAV -->
+  <nav id="bottom-nav" class="hidden bottom-nav">
+    <button type="button" class="nav-btn active" data-nav="header"><span>✈️</span><span>الرحلة</span></button>
+    <button type="button" class="nav-btn" data-nav="holds"><span>📦</span><span>المخازن</span></button>
+    <button type="button" class="nav-btn" data-nav="lir"><span>📋</span><span>LIR</span></button>
+    <button type="button" class="nav-btn" data-nav="ucm"><span>📨</span><span>UCM</span></button>
+    <button type="button" class="nav-btn" data-nav="history"><span>🗂️</span><span>السجل</span></button>
+    <button id="nav-admin-btn" type="button" class="nav-btn hidden" data-nav="admin"><span>⚙️</span><span>Admin</span></button>
+  </nav>
+
+</div>
+
+<script>
+const USERS_KEY = 'ms_mob_users_v8';
+const ARCH_KEY = 'ms_mob_arch_v8';
+const RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
+
+/* ====== Dynamic PWA Manifest & Icon (Single-File Install Support) ====== */
+(function setupInlinePWA() {
+  try {
+    const iconCanvas = document.createElement('canvas');
+    iconCanvas.width = 192; iconCanvas.height = 192;
+    const ctx = iconCanvas.getContext('2d');
+    const grad = ctx.createLinearGradient(0, 0, 192, 192);
+    grad.addColorStop(0, '#0b2239'); grad.addColorStop(1, '#0e7490');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, 192, 192);
+    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 10; ctx.strokeRect(10, 10, 172, 172);
+    ctx.fillStyle = '#fde047'; ctx.font = 'bold 54px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('UCM', 96, 100);
+    ctx.fillStyle = '#e0f2fe'; ctx.font = 'bold 24px sans-serif';
+    ctx.fillText('EGYPTAIR', 96, 140);
+    const iconDataUrl = iconCanvas.toDataURL('image/png');
+    document.getElementById('apple-icon-link').href = iconDataUrl;
+
+    const manifestObj = {
+      name: 'EgyptAir Load Control & UCM 2027',
+      short_name: 'MS UCM',
+      start_url: location.href,
+      display: 'standalone',
+      background_color: '#0b2239',
+      theme_color: '#083344',
+      icons: [{ src: iconDataUrl, sizes: '192x192', type: 'image/png' }]
+    };
+    const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+    document.getElementById('dynamic-manifest').href = URL.createObjectURL(blob);
+  } catch (e) {}
+})();
+
+const IATA_STATION_HEADERS = {
+  CDG: 'CDGOPXH CDGSWXH CDGKLXH CDGIXH CDGAPMS CDGKKMS CDGGKMS CDGQXH',
+  LHR: 'LHROPXH LHRSWXH LHRKLXH LHRAPMS LHRKKMS LHRGKMS',
+  FRA: 'FRAOPXH FRASWXH FRAKLXH FRAAPMS FRAKKMS FRAGKMS',
+  MUC: 'MUCOPXH MUCSWXH MUCKLXH MUCAPMS MUCKKMS MUCGKMS',
+  AMS: 'AMSOPXH AMSSWXH AMSKLXH AMSAPMS AMSKKMS AMSGKMS',
+  FCO: 'FCOOPXH FCOSWXH FCOKLXH FCOAPMS FCOKKMS FCOGKMS',
+  MXP: 'MXPOPXH MXPSWXH MXPKLXH MXPAPMS MXPKKMS MXPGKMS',
+  IST: 'ISTOPXH ISTSWXH ISTKLXH ISTAPMS ISTKKMS ISTGKMS',
+  DXB: 'DXBOPXH DXBSWXH DXBKLXH DXBAPMS DXBKKMS DXBGKMS',
+  AUH: 'AUHOPXH AUHSWXH AUHKLXH AUHAPMS AUHKKMS AUHGKMS',
+  DOH: 'DOHOPXH DOHSWXH DOHKLXH DOHAPMS DOHKKMS DOHGKMS',
+  RUH: 'RUHOPXH RUHSWXH RUHKLXH RUHAPMS RUHKKMS RUHGKMS',
+  JED: 'JEDOPXH JEDSWXH JEDKLXH JEDAPMS JEDKKMS JEDGKMS',
+  DMM: 'DMMOPXH DMMSWXH DMMKLXH DMMAPMS DMMKKMS DMMGKMS',
+  MED: 'MEDOPXH MEDSWXH MEDKLXH MEDAPMS MEDKKMS MEDGKMS',
+  KWI: 'KWIOPXH KWISWXH KWIKLXH KWIAPMS KWIKKMS KWIGKMS',
+  BAH: 'BAHOPXH BAHSWXH BAHKLXH BAHAPMS BAHKKMS BAHGKMS',
+  AMM: 'AMMOPXH AMMSWXH AMMKLXH AMMAPMS AMMKKMS AMMGKMS',
+  BEY: 'BEYOPXH BEYSWXH BEYKLXH BEYAPMS BEYKKMS BEYGKMS',
+  JFK: 'JFKOPXH JFKSWXH JFKKLXH JFKAPMS JFKKKMS JFKGKMS',
+  YYZ: 'YYZOPXH YYZSWXH YYZKLXH YYZAPMS YYZKKMS YYZGKMS',
+  NBO: 'NBOOPXH NBOSWXH NBOKLXH NBOAPMS NBOKKMS NBOGKMS',
+  ADD: 'ADDOPXH ADDSWXH ADDKLXH ADDAPMS ADDKKMS ADDGKMS'
+};
+
+const DEFAULT_USERS = [
+  { id: '89847', name: 'AYMAN', pass: '89847', role: 'admin' },
+  { id: '29182', name: 'ADEL HELMY', pass: '161071', role: 'user' },
+  { id: '45424', name: 'KHALED MAHMOD', pass: '0112981300', role: 'user' },
+  { id: '44379', name: 'MOSTAFA MOBARAK', pass: '2468', role: 'user' },
+  { id: '44856', name: 'ABDELFAH MOSTAFA', pass: '1982', role: 'user' }
+];
+
+const BAY_LAYOUTS = {
+  'A350-941': {
+    title: 'LOADING INSTRUCTION REPORT - A350-941',
+    fwd: [['11L','11R','11P'],['12L','12R','12P'],['13L','13R','13P'],['14L','14R',''],['15L','15R',''],['21L','21R','21P'],['22L','22R','22P'],['23L','23R','23P'],['24L','24R','24P'],['25L','25R',''],['26L','26R','']],
+    aft: [['31L','31R','31P'],['32L','32R','32P'],['33L','33R',''],['41L','41R','41P'],['42L','42R','42P'],['43L','43R','43P'],['44L','44R',''],['45L','45R','']],
+    bulk: [['51']]
+  },
+  'B777-300ER': {
+    title: 'LOADING INSTRUCTIONS REPORT - B777-300ER',
+    fwd: [['11L','11R','11P'],['12L','12R','12P'],['13L','13R','13P'],['14L','14R',''],['21L','21R','21P'],['22L','22R','22P'],['23L','23R','23P'],['24L','24R','24P'],['25L','25R','25P'],['26L','26R',''],['27L','27R',''],['28L','28R','']],
+    aft: [['31L','31R','31P'],['32L','32R','32P'],['33L','33R','33P'],['34L','34R','34P'],['35L','35R',''],['36L','36R',''],['41L','41R','41P'],['42L','42R','42P'],['43L','43R',''],['44L','44R','']],
+    bulk: [['51'],['52']]
+  },
+  'A330-243': {
+    title: 'LOADING INSTRUCTION REPORT - A330-243',
+    fwd: [['11L','11R',''],['12L','12R','12P'],['13L','13R','13P'],['14L','14R',''],['21L','21R','21P'],['22L','22R','22P'],['23L','23R','']],
+    aft: [['31L','31R','31P'],['32L','32R','32P'],['33L','33R',''],['41L','41R','41P'],['42L','42R','42P'],['43L','43R','']],
+    bulk: [['51'],['52'],['53']]
+  },
+  'A330-343': {
+    title: 'LOADING INSTRUCTION REPORT - A330-343',
+    fwd: [['11L','11R','11P'],['12L','12R','12P'],['13L','13R',''],['21L','21R','21P'],['22L','22R','22P'],['23L','23R','23P'],['24L','24R','24P'],['25L','25R',''],['26L','26R','']],
+    aft: [['31L','31R','31P'],['32L','32R','32P'],['33L','33R','33P'],['34L','34R',''],['41L','41R','41P'],['42L','42R','42P'],['43L','43R','']],
+    bulk: [['51'],['52'],['53']]
+  },
+  '787-9': {
+    title: 'Loading Instruction Report - 787-9',
+    fwd: [['11L','11R','11P'],['12L','12R','12P'],['13L','13R','13P'],['14L','14R',''],['15L','15R',''],['21L','21R','21P'],['22L','22R','22P'],['23L','23R','23P'],['24L','24R',''],['25L','25R','']],
+    aft: [['31L','31R','31P'],['32L','32R','32P'],['33L','33R','33P'],['34L','34R',''],['41L','41R','41P'],['42L','42R','42P'],['43L','43R',''],['44L','44R','']],
+    bulk: [['5']]
+  },
+  'A321-231': {
+    title: 'LOADING INSTRUCTIONS REPORT - A321-231',
+    fwd: [['11L','11R',''],['12L','12R',''],['21L','21R',''],['22L','22R',''],['23L','23R','']],
+    aft: [['31L','31R',''],['32L','32R',''],['33L','33R',''],['41L','41R',''],['42L','42R','']],
+    bulk: [['51'],['52'],['53']]
+  },
+  'B737-800': {
+    title: 'LOADING INSTRUCTION REPORT - B737-800',
+    fwd: [['1'],['2']],
+    aft: [['3'],['4']],
+    bulk: []
+  },
+  'B777F': {
+    title: 'MAIN & LOWER DECK LIR - B777F',
+    fwd: [['11L','11R','11P'],['12L','12R','12P'],['13L','13R','13P'],['21L','21R','21P'],['22L','22R','22P'],['23L','23R','23P']],
+    aft: [['31L','31R','31P'],['32L','32R','32P'],['41L','41R','41P'],['42L','42R','42P']],
+    bulk: [['50']]
+  }
+};
+
+function detectAcFromReg(reg) {
+  const r = (reg || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!r || r.length < 4) return '';
+  if (/^SUGGF|^SUGGG|^SUGGH/.test(r) || r === 'SUGFA') return 'A350-941';
+  if (/^SUGD[N-Z]/.test(r)) return 'B777-300ER';
+  if (/^SUGD[A-M]/.test(r)) return 'A330-243';
+  if (/^SUGC[A-Z]/.test(r)) return 'A330-343';
+  if (/^SUGE[A-Z]/.test(r)) return '787-9';
+  if (/^SUG[B]|^SUGP|^SGB/.test(r)) return 'B737-800';
+  if (/^SUGF[B-Z]/.test(r)) return 'A321-231';
+  if (/^HZAK7|^HZAK8|F$/.test(r)) return 'B777F';
+  return '';
+}
+
+function getUsers() {
+  try {
+    let arr = JSON.parse(localStorage.getItem(USERS_KEY) || 'null');
+    if (!Array.isArray(arr) || !arr.length) arr = DEFAULT_USERS.map(u => ({...u}));
+    const idx = arr.findIndex(u => u.id === '89847');
+    if (idx < 0) arr.unshift({ id: '89847', name: 'AYMAN', pass: '89847', role: 'admin' });
+    localStorage.setItem(USERS_KEY, JSON.stringify(arr));
+    return arr;
+  } catch (e) { return DEFAULT_USERS.map(u => ({...u})); }
+}
+function saveUsers(arr) { localStorage.setItem(USERS_KEY, JSON.stringify(arr)); }
+
+function getArch() {
+  try {
+    const now = Date.now();
+    const raw = JSON.parse(localStorage.getItem(ARCH_KEY) || '[]');
+    const clean = (Array.isArray(raw) ? raw : []).filter(item => (now - (item.savedAt || 0)) <= RETENTION_MS);
+    localStorage.setItem(ARCH_KEY, JSON.stringify(clean));
+    return clean;
+  } catch (e) { return []; }
+}
+function saveArch(arr) { localStorage.setItem(ARCH_KEY, JSON.stringify(arr)); }
+
+function toast(msg, type = 'info') {
+  const box = document.getElementById('toast-box');
+  const el = document.createElement('div');
+  const bg = type === 'success' ? 'bg-teal-900/95 border-teal-300 text-teal-100'
+           : type === 'error' ? 'bg-red-900/95 border-red-400 text-red-100'
+           : 'bg-cyan-900/95 border-cyan-300 text-cyan-100';
+  el.className = `px-4 py-2 rounded-xl border-2 text-xs font-extrabold text-center shadow-xl ${bg}`;
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+}
+
+const todayStr = () => {
+  const d = new Date();
+  return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+};
+
+const state = {
+  user: null,
+  recordId: null,
+  currentScreen: 'login',
+  activeHoldTab: 'fwd',
+  selectedPos: '',
+  flight: '',
+  date: todayStr(),
+  reg: 'SUG',
+  shift: 'A',
+  stand: '',
+  time: '',
+  orig: 'CAI',
+  dest: '',
+  acType: '',
+  si: '',
+  positions: {}
+};
+
+function checkDuplicateFlight(flight, date) {
+  const f = (flight || '').trim().toUpperCase();
+  const d = (date || '').trim();
+  if (!f || !d) return null;
+  const arr = getArch();
+  return arr.find(x =>
+    (x.flight || '').toUpperCase() === f &&
+    (x.date || '').trim() === d &&
+    x.recordId !== state.recordId
+  ) || null;
+}
+
+function updateFlightDupUI() {
+  const fltEl = document.getElementById('inp-flight');
+  const errEl = document.getElementById('flight-dup-err');
+  const dup = checkDuplicateFlight(state.flight, state.date);
+  if (dup) {
+    fltEl.classList.add('input-error');
+    errEl.textContent = `⚠️ تحذير: الرحلة ${state.flight} مسجلة بالفعل بتاريخ ${state.date} (بواسطة ${dup.userName})`;
+    errEl.classList.remove('hidden');
+    return true;
+  } else {
+    fltEl.classList.remove('input-error');
+    errEl.classList.add('hidden');
+    return false;
+  }
+}
+
+function hasData(pos) { const e = state.positions[pos]; return !!(e && (e.serial || e.code === 'N')); }
+function getBaseNum(pos) { return String(pos || '').replace(/[LRP]/g, ''); }
+function isConflictBlocked(pos) {
+  if (!pos) return false;
+  const base = getBaseNum(pos);
+  if (pos.endsWith('P')) return hasData(`${base}L`) || hasData(`${base}R`);
+  if (pos.endsWith('L') || pos.endsWith('R')) return hasData(`${base}P`);
+  return false;
+}
+function normalizeSerial(val) {
+  let s = String(val || '').replace(/\D/g, '').slice(0, 5);
+  if (s.length === 4) s = '0' + s;
+  return s;
+}
+function findDuplicateSerial(serial, currentPos) {
+  if (!serial || serial.length < 5) return null;
+  for (const [pos, e] of Object.entries(state.positions)) {
+    if (pos !== currentPos && e && e.serial === serial) return pos;
+  }
+  return null;
+}
+
+const SCREEN_TITLES = {
+  header: 'بيانات الرحلة', holds: 'مخطط المخازن', position: 'Position Entry',
+  lir: 'الناتج النهائي LIR', ucm: 'برقية UCM', history: 'سجل الرحلات', admin: 'Admin Panel'
+};
+const SCREEN_BACK = {
+  header: 'header', holds: 'header', position: 'holds',
+  lir: 'holds', ucm: 'holds', history: 'header', admin: 'header'
+};
+
+let html5Scanner = null;
+function stopScanner() {
+  const qrEl = document.getElementById('pos-qr-reader');
+  if (html5Scanner) { html5Scanner.stop().then(() => { html5Scanner.clear(); html5Scanner = null; }).catch(() => { html5Scanner = null; }); }
+  if (qrEl) qrEl.classList.add('hidden');
+}
+
+function showScreen(name) {
+  stopScanner();
+  if (name === 'admin' && state.user?.role !== 'admin') { toast('هذه الصفحة للأدمن فقط', 'error'); return; }
+  state.currentScreen = name;
+  document.querySelectorAll('.app-screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(`screen-${name}`)?.classList.add('active');
+
+  const isLogged = !!state.user && name !== 'login';
+  document.getElementById('app-topbar').classList.toggle('hidden', !isLogged);
+  document.getElementById('bottom-nav').classList.toggle('hidden', !isLogged);
+  document.getElementById('topbar-title').textContent = SCREEN_TITLES[name] || '';
+  if (state.user) document.getElementById('topbar-user').textContent = `${state.user.name} (${state.user.id}) • ${state.shift}`;
+  document.getElementById('nav-admin-btn').classList.toggle('hidden', state.user?.role !== 'admin');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === name));
+
+  if (name === 'holds') renderHolds();
+  if (name === 'lir') renderFullLIR();
+  if (name === 'ucm') generateUCM();
+  if (name === 'history') renderHistoryByCode();
+  if (name === 'admin') renderAdminUsers();
+}
+
+function openPositionScreen(pos) {
+  if (isConflictBlocked(pos)) {
+    const base = getBaseNum(pos);
+    toast(pos.endsWith('P') ? `لا يمكن التحميل في ${pos} لأن الكونتر ${base}L/${base}R محمل` : `لا يمكن التحميل في ${pos} لأن الباليت ${base}P محملة`, 'error');
+    return;
+  }
+  state.selectedPos = pos;
+  document.getElementById('pos-screen-badge').textContent = pos;
+  document.getElementById('pos-err-msg').classList.add('hidden');
+  document.getElementById('p-serial').classList.remove('input-error');
+  const e = state.positions[pos];
+  const isBulk = ['1','2','3','4','5','50','51','52','53'].includes(pos);
+  document.getElementById('p-type').value = e?.type || (isBulk ? 'BULK' : (pos.endsWith('P') ? 'PMC' : 'AKE'));
+  document.getElementById('p-serial').value = e?.serial || '';
+  document.getElementById('p-owner').value = e?.owner || 'MS';
+  document.getElementById('p-weight').value = e?.weight || '';
+  document.getElementById('p-dest').value = e?.dest || state.dest || '';
+  document.getElementById('p-code').value = e?.code || (isBulk ? 'B' : 'C');
+  showScreen('position');
+}
+
+function slotDisplay(pos) {
+  if (isConflictBlocked(pos)) return { text: 'LOCKED', wt: '-', sub: '', cls: 'slot-blocked' };
+  const e = state.positions[pos];
+  if (!e || (!e.serial && e.code !== 'N')) return { text: 'EMPTY', wt: '-', sub: '', cls: 'slot-empty' };
+  if (e.code === 'N') return { text: 'NIL', wt: '0', sub: '', cls: 'slot-nil' };
+  const uld = e.type === 'BULK' ? `BULK ${e.serial || ''}` : `${e.type}${e.serial}${e.owner}`;
+  const cls = e.code === 'X' ? 'slot-dmg' : pos.endsWith('P') ? 'slot-pallet' : 'slot-loaded';
+  return { text: uld, wt: e.weight ? `${e.weight}kg` : '-', sub: `${e.code}`, cls };
+}
+
+function renderHolds() {
+  const acKey = state.acType || '';
+  const ac = BAY_LAYOUTS[acKey];
+  let totalWt = 0;
+  Object.values(state.positions).forEach(p => { totalWt += Number(p?.weight || 0); });
+  document.getElementById('hold-summary-flt').textContent = `${state.flight || 'NO FLT'} (${state.orig}-${state.dest || '?'})`;
+  document.getElementById('hold-summary-ac').textContent = acKey || 'NO A/C';
+  document.getElementById('hold-summary-wt').textContent = `${totalWt.toLocaleString()} kg`;
+
+  document.querySelectorAll('.hold-tab-btn').forEach(btn => {
+    const active = btn.dataset.holdTab === state.activeHoldTab;
+    btn.className = `hold-tab-btn btn-desk py-3 text-xs w-full ${active ? 'btn-yellow' : 'btn-cyan'}`;
+  });
+
+  const area = document.getElementById('hold-diagram-area');
+  if (!ac) { area.innerHTML = `<div class="text-center text-yellow-200 text-xs py-8 font-bold">أدخل حرف الطائرة بعد SUG أو اختر الطراز من شاشة الرحلة أولاً</div>`; return; }
+
+  const rows = ac[state.activeHoldTab] || [];
+  let html = '';
+  rows.forEach(row => {
+    html += `<div class="${row.length === 1 ? 'bay-row-single' : 'bay-row'}">`;
+    row.forEach(pos => {
+      if (!pos) { html += `<div></div>`; return; }
+      const d = slotDisplay(pos);
+      html += `<button type="button" data-slot="${pos}" class="lir-slot ${d.cls}">
+        <div class="w-full flex justify-between text-[9px] font-mono px-0.5"><span class="font-black text-yellow-300">${pos}</span><span>${d.sub}</span></div>
+        <div class="font-mono text-[9.5px] font-black leading-tight">${d.text}</div>
+        <div class="font-mono text-[8.5px] opacity-90">${d.wt}</div>
+      </button>`;
+    });
+    html += `</div>`;
+  });
+  area.innerHTML = html;
+  area.querySelectorAll('[data-slot]').forEach(btn => btn.addEventListener('click', () => openPositionScreen(btn.dataset.slot)));
+}
+
+function renderFullLIR() {
+  const ac = BAY_LAYOUTS[state.acType];
+  document.getElementById('lir-badge-ac').textContent = state.acType || '-';
+  const el = document.getElementById('lir-full-preview');
+  if (!ac) { el.innerHTML = `<div style="text-align:center;padding:18px;font-weight:bold;">NO AIRCRAFT SELECTED</div>`; return; }
+  let totalWt = 0;
+  Object.values(state.positions).forEach(p => { totalWt += Number(p?.weight || 0); });
+  const fmtCell = (pos) => {
+    if (!pos) return `<td style="background:#f1f5f9;"></td>`;
+    if (isConflictBlocked(pos)) return `<td style="background:#e2e8f0;color:#64748b;"><b>${pos}</b><br/>LOCKED</td>`;
+    const e = state.positions[pos];
+    if (!e || (!e.serial && e.code !== 'N')) return `<td><b>${pos}</b><br/><span style="color:#94a3b8;">-</span></td>`;
+    if (e.code === 'N') return `<td class="filled-cell"><b>${pos}</b><br/>NIL</td>`;
+    const uld = e.type === 'BULK' ? `BULK ${e.serial || ''}` : `${e.type}${e.serial}${e.owner}`;
+    return `<td class="filled-cell"><b>${pos}</b><br/>${uld}<br/>${e.weight || 0}kg [${e.code}]</td>`;
+  };
+  const renderSec = (title, rows) => {
+    if (!rows.length) return '';
+    let h = `<tr><th colspan="3" class="sub-head">${title}</th></tr><tr><th class="sub-head">LEFT (L)</th><th class="sub-head">RIGHT (R)</th><th class="sub-head">PALLET (P)</th></tr>`;
+    rows.forEach(r => {
+      if (r.length === 1) h += `<tr><td colspan="3" class="${hasData(r[0]) ? 'filled-cell' : ''}"><b>${r[0]}</b> ${hasData(r[0]) ? (state.positions[r[0]].type + (state.positions[r[0]].serial || '')) : '-'}</td></tr>`;
+      else h += `<tr>${fmtCell(r[0])}${fmtCell(r[1])}${fmtCell(r[2])}</tr>`;
+    });
+    return h;
+  };
+  el.innerHTML = `<table>
+    <tr><th colspan="3" class="sec-head">${ac.title}</th></tr>
+    <tr><td><b>FLT:</b> ${state.flight || '-'}</td><td><b>REG:</b> ${state.reg || '-'}</td><td><b>RTE:</b> ${state.orig}-${state.dest || '-'}</td></tr>
+    <tr><td><b>DATE:</b> ${state.date}</td><td><b>STD:</b> ${state.time || '-'}</td><td><b>STAND:</b> ${state.stand || '-'}</td></tr>
+    <tr><td><b>SHIFT:</b> ${state.shift}</td><td><b>BY:</b> ${state.user?.name || '-'}</td><td><b>TOTAL:</b> ${totalWt}kg</td></tr>
+    ${renderSec('FORWARD HOLD (L / R / P)', ac.fwd)}
+    ${renderSec('AFT HOLD (L / R / P)', ac.aft)}
+    ${renderSec('BULK COMP 5', ac.bulk)}
+  </table>`;
+  document.getElementById('btn-wa-lir').href = `https://api.whatsapp.com/send?text=${encodeURIComponent(generateUCMText())}`;
+}
+
+function downloadFullLirImage() {
+  const ac = BAY_LAYOUTS[state.acType];
+  if (!ac) { toast('اختر الطائرة أولاً', 'error'); return; }
+  const rows = [...ac.fwd, ...ac.aft];
+  const c = document.createElement('canvas');
+  c.width = 900; c.height = 190 + rows.length * 46;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillStyle = '#0b2239'; ctx.fillRect(14, 14, c.width - 28, 60);
+  ctx.fillStyle = '#facc15'; ctx.font = 'bold 22px monospace';
+  ctx.fillText(`${ac.title}  |  FLT: ${state.flight || '-'}  |  ${state.orig}-${state.dest || '-'}`, 28, 52);
+  ctx.fillStyle = '#083344'; ctx.font = 'bold 14px monospace';
+  ctx.fillText(`REG: ${state.reg || '-'}  DATE: ${state.date}  STD: ${state.time || '-'}  STAND: ${state.stand || '-'}  SHIFT: ${state.shift}  BY: ${state.user?.name || '-'}`, 28, 102);
+  let y = 128;
+  rows.forEach(r => {
+    [0,1,2].forEach(idx => {
+      const pos = r[idx]; const x = 22 + idx * 288;
+      ctx.strokeStyle = '#0b2239'; ctx.lineWidth = 1.5;
+      ctx.fillStyle = pos && hasData(pos) ? '#ccfbf1' : '#f8fafc';
+      ctx.fillRect(x, y, 280, 40); ctx.strokeRect(x, y, 280, 40);
+      if (pos) {
+        const e = state.positions[pos];
+        ctx.fillStyle = '#0b2239'; ctx.font = 'bold 13px monospace';
+        const txt = isConflictBlocked(pos) ? 'LOCKED' : (e && (e.serial || e.code === 'N') ? (e.code === 'N' ? 'NIL' : `${e.type}${e.serial}${e.owner} [${e.code}]`) : '-');
+        ctx.fillText(`${pos}: ${txt}`, x + 10, y + 25);
+      }
+    });
+    y += 44;
+  });
+  c.toBlob(async (blob) => {
+    const safeDate = (state.date || '').replace(/\//g, '-');
+    const fileName = `LIR_${state.flight || 'MS'}_${safeDate}.png`;
+    if (navigator.canShare && navigator.canShare({ files: [new File([blob], fileName, { type: 'image/png' })] })) {
+      try { await navigator.share({ files: [new File([blob], fileName, { type: 'image/png' })], title: fileName }); toast('تم حفظ / مشاركة الصورة بنجاح', 'success'); return; } catch (e) {}
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName; a.click();
+    toast('تم تنزيل صورة LIR (PNG)', 'success');
+  }, 'image/png');
+}
+
+function generateUCMText() {
+  const flt = (state.flight || 'MS').toUpperCase();
+  const day = (state.date || '01').split('/')[0].replace(/\D/g, '').padStart(2, '0');
+  const reg = (state.reg || 'REG').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const orig = (state.orig || 'CAI').toUpperCase();
+  const dest = (state.dest || '').toUpperCase();
+  const headerAddr = IATA_STATION_HEADERS[dest] || (dest ? `${dest}OPXH ${dest}SWXH ${dest}KLXH ${dest}APMS ${dest}KKMS ${dest}GKMS` : 'ALLOPXH');
+  const origAddr = `${orig}KLMS`;
+  const grouped = { AKE: [], PAG: [], PLA: [], PMC: [], OTHER: [] };
+  Object.values(state.positions).forEach(e => {
+    if (!e || e.code === 'N' || e.type === 'BULK' || !e.serial) return;
+    const item = `.${e.type}${e.serial}${e.owner}/${e.dest || dest || 'XXX'}/${e.code}`;
+    if (grouped[e.type]) grouped[e.type].push({ item, owner: e.owner, num: e.serial });
+    else grouped.OTHER.push({ item, owner: e.owner, num: e.serial });
+  });
+  const uldLines = [];
+  ['AKE', 'PAG', 'PLA', 'PMC', 'OTHER'].forEach(t => {
+    const arr = grouped[t];
+    if (!arr.length) return;
+    arr.sort((a, b) => a.owner.localeCompare(b.owner) || a.num.localeCompare(b.num));
+    for (let i = 0; i < arr.length; i += 4) uldLines.push(arr.slice(i, i + 4).map(x => x.item).join(''));
+  });
+  return [headerAddr, `.${origAddr}`, 'UCM', `${flt}/${day}.${reg}.${orig}`, 'OUT', ...(uldLines.length ? uldLines : ['.NIL']), 'END OF MESSAGE'].join('
+');
+}
+
+function generateUCM() {
+  const txt = generateUCMText();
+  const count = Object.values(state.positions).filter(e => e && e.type !== 'BULK' && e.serial).length;
+  document.getElementById('ucm-output').value = txt;
+  document.getElementById('ucm-pos-count').textContent = `${count} ULD`;
+  document.getElementById('btn-whatsapp-ucm').href = `https://api.whatsapp.com/send?text=${encodeURIComponent(txt)}`;
+}
+
+/* ====== UPSERT TO PREVENT DUPLICATE HISTORY RECORDS ====== */
+function saveCurrentToHistory(silent = false) {
+  if (!state.user) return;
+  if (!state.flight || !state.date) {
+    if (!silent) toast('أدخل رقم الرحلة والتاريخ قبل الحفظ', 'error');
+    return;
+  }
+  const arr = getArch();
+  if (!state.recordId) state.recordId = `${state.flight}_${state.date}_${Date.now()}`;
+
+  const entry = {
+    recordId: state.recordId,
+    savedAt: Date.now(),
+    userId: state.user.id,
+    userName: state.user.name,
+    flight: state.flight.toUpperCase(),
+    date: state.date.trim(),
+    reg: state.reg.toUpperCase(),
+    dest: state.dest.toUpperCase(),
+    stand: state.stand.toUpperCase(),
+    time: state.time,
+    shift: state.shift,
+    acType: state.acType,
+    si: state.si,
+    positions: JSON.parse(JSON.stringify(state.positions)),
+    ucmText: generateUCMText()
+  };
+
+  // Replace existing record with same flight+date or same recordId
+  const existIdx = arr.findIndex(x =>
+    x.recordId === state.recordId ||
+    ((x.flight || '').toUpperCase() === entry.flight && (x.date || '').trim() === entry.date)
+  );
+  if (existIdx >= 0) {
+    arr[existIdx] = entry;
+  } else {
+    arr.unshift(entry);
+  }
+  saveArch(arr);
+  if (!silent) toast('تم حفظ / تحديث الرحلة في السجل بدون تكرار', 'success');
+}
+
+function renderHistoryByCode() {
+  const listEl = document.getElementById('hist-list');
+  const codeQ = document.getElementById('hist-search-code').value.trim().toUpperCase();
+  const fltQ = document.getElementById('hist-search-flt').value.trim().toUpperCase();
+  const dateQ = document.getElementById('hist-search-date').value.trim();
+
+  // Deduplicate on display (keep newest per flight+date)
+  const raw = getArch().sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+  const seen = new Set();
+  let arr = [];
+  for (const r of raw) {
+    const key = `${(r.flight || '').toUpperCase()}|${(r.date || '').trim()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    arr.push(r);
+  }
+
+  if (codeQ) arr = arr.filter(x => (x.userId || '').toUpperCase() === codeQ);
+  if (fltQ) arr = arr.filter(x => (x.flight || '').toUpperCase().includes(fltQ));
+  if (dateQ) arr = arr.filter(x => (x.date || '').includes(dateQ));
+
+  document.getElementById('hist-count-badge').textContent = `${arr.length} رحلة`;
+  if (!arr.length) {
+    listEl.innerHTML = `<div class="text-center text-cyan-100/70 text-xs py-8 font-bold">لا توجد رحلات مطابقة</div>`;
+    return;
+  }
+
+  // Group by date for cleaner organization
+  const groups = {};
+  arr.forEach((r, idx) => {
+    const d = r.date || 'غير محدد';
+    if (!groups[d]) groups[d] = [];
+    groups[d].push({ r, idx });
+  });
+
+  let html = '';
+  Object.keys(groups).forEach(d => {
+    html += `<div class="text-[11px] font-black text-yellow-300 bg-[#0b2239] border border-yellow-400/50 rounded-lg px-2.5 py-1 flex justify-between">
+      <span>📅 ${d}</span><span>${groups[d].length} رحلة</span>
+    </div>`;
+    groups[d].forEach(({ r, idx }) => {
+      const uldCount = Object.values(r.positions || {}).filter(p => p && (p.serial || p.code === 'N')).length;
+      html += `
+      <div class="rounded-xl bg-[#062133] border-2 border-cyan-400/70 p-2.5 flex flex-col gap-1.5 text-xs shadow">
+        <div class="flex justify-between items-center font-mono">
+          <span class="font-black text-yellow-300 text-sm">${r.flight || '-'} <span class="text-teal-300 text-xs">(${r.reg || '-'})</span></span>
+          <span class="px-2 py-0.5 rounded bg-cyan-900 text-cyan-100 text-[10px] font-bold">${r.acType || '-'}</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1 text-[10px] text-cyan-100/90 font-mono">
+          <span>📍 ${r.stand || '-'}</span>
+          <span>🕒 ${r.time || '-'}</span>
+          <span>📦 ${uldCount} ULD</span>
+        </div>
+        <div class="flex justify-between text-[10.5px] text-teal-200 font-bold border-t border-cyan-400/20 pt-1">
+          <span>${r.userName} (${r.userId})</span>
+          <span>Shift ${r.shift} • ${r.dest || '-'}</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" data-load-idx="${idx}" class="btn-desk btn-teal py-1.5 text-[11px]">فتح LIR</button>
+          <button type="button" data-ucm-idx="${idx}" class="btn-desk btn-cyan py-1.5 text-[11px]">فتح UCM</button>
+          <button type="button" data-del-rec="${r.recordId}" class="btn-desk btn-red py-1.5 text-[11px]">حذف</button>
+        </div>
+      </div>`;
+    });
+  });
+
+  listEl.innerHTML = html;
+  listEl.querySelectorAll('[data-load-idx]').forEach(btn => btn.addEventListener('click', () => {
+    const r = arr[Number(btn.dataset.loadIdx)]; if (!r) return;
+    loadRecordIntoState(r); showScreen('lir');
+  }));
+  listEl.querySelectorAll('[data-ucm-idx]').forEach(btn => btn.addEventListener('click', () => {
+    const r = arr[Number(btn.dataset.ucmIdx)]; if (!r) return;
+    loadRecordIntoState(r); showScreen('ucm');
+  }));
+  listEl.querySelectorAll('[data-del-rec]').forEach(btn => btn.addEventListener('click', () => {
+    const rid = btn.dataset.delRec;
+    saveArch(getArch().filter(x => x.recordId !== rid));
+    toast('تم حذف الرحلة من السجل', 'info');
+    renderHistoryByCode();
+  }));
+}
+
+function loadRecordIntoState(r) {
+  state.recordId = r.recordId;
+  state.flight = r.flight || '';
+  state.date = r.date || todayStr();
+  state.reg = r.reg || 'SUG';
+  state.stand = r.stand || '';
+  state.time = r.time || '';
+  state.dest = r.dest || '';
+  state.acType = r.acType || '';
+  state.shift = r.shift || 'A';
+  state.si = r.si || '';
+  state.positions = JSON.parse(JSON.stringify(r.positions || {}));
+  syncHeader();
+}
+
+function renderAdminUsers() {
+  const el = document.getElementById('adm-users-list'); const users = getUsers();
+  el.innerHTML = users.map((u, idx) => `
+    <div class="flex items-center justify-between bg-[#062133] border border-cyan-400/40 rounded-lg px-2.5 py-2 text-[11px] font-mono">
+      <div><strong class="text-yellow-300">${u.id}</strong> — <span class="text-white">${u.name}</span> <span class="text-cyan-300">(${u.role})</span></div>
+      <div class="flex gap-1">
+        <button type="button" data-edit-u="${idx}" class="btn-desk btn-yellow px-2 py-0.5 text-[10px]">تعديل</button>
+        <button type="button" data-del-u="${idx}" class="btn-desk btn-red px-2 py-0.5 text-[10px]">حذف</button>
+      </div>
+    </div>
+  `).join('');
+  el.querySelectorAll('[data-edit-u]').forEach(btn => btn.addEventListener('click', () => {
+    const u = users[Number(btn.dataset.editU)];
+    document.getElementById('adm-u-id').value = u.id; document.getElementById('adm-u-name').value = u.name;
+    document.getElementById('adm-u-pass').value = u.pass; document.getElementById('adm-u-role').value = u.role;
+  }));
+  el.querySelectorAll('[data-del-u]').forEach(btn => btn.addEventListener('click', () => {
+    saveUsers(getUsers().filter((_, i) => i !== Number(btn.dataset.delU))); renderAdminUsers(); toast('تم حذف الموظف', 'info');
+  }));
+}
+
+function syncHeader() {
+  document.getElementById('inp-flight').value = state.flight;
+  document.getElementById('inp-date').value = state.date;
+  const suffix = (state.reg || '').toUpperCase().startsWith('SUG') ? state.reg.slice(3) : state.reg;
+  document.getElementById('inp-reg-suffix').value = suffix.slice(0, 2);
+  document.getElementById('inp-shift').value = state.shift;
+  document.getElementById('inp-stand').value = state.stand;
+  document.getElementById('inp-time').value = state.time;
+  document.getElementById('inp-orig').value = state.orig;
+  document.getElementById('inp-dest').value = state.dest;
+  document.getElementById('inp-ac-type').value = state.acType;
+  document.getElementById('inp-si').value = state.si;
+  document.getElementById('hdr-ac-pill').textContent = state.acType || 'غير محدد';
+  updateFlightDupUI();
+}
+
+function resetFlightState() {
+  state.recordId = null;
+  state.flight = '';
+  state.reg = 'SUG';
+  state.stand = '';
+  state.time = '';
+  state.dest = '';
+  state.acType = '';
+  state.si = '';
+  state.orig = 'CAI';
+  state.date = todayStr();
+  state.positions = {};
+  syncHeader();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  getUsers(); getArch(); syncHeader();
+
+  // Safe PWA install prompt + modal guide fallback
+  let deferredPrompt = null;
+  const installBtn = document.getElementById('btn-install-pwa');
+  const topInstallBtn = document.getElementById('btn-top-install');
+  const installModal = document.getElementById('install-modal');
+  const openInstall = async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+    } else if (installModal) {
+      installModal.classList.remove('hidden');
+    }
+  };
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+  if (installBtn) installBtn.addEventListener('click', openInstall);
+  if (topInstallBtn) topInstallBtn.addEventListener('click', openInstall);
+  document.getElementById('btn-close-install')?.addEventListener('click', () => installModal.classList.add('hidden'));
+
+  document.getElementById('login-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const id = document.getElementById('login-id').value.trim().toUpperCase();
+    const pass = document.getElementById('login-pass').value.trim();
+    const found = getUsers().find(u => (u.id.toUpperCase() === id || u.name.toUpperCase() === id) && u.pass === pass);
+    if (!found) {
+      const err = document.getElementById('login-err');
+      err.textContent = 'الكود أو كلمة المرور غير صحيحة';
+      err.classList.remove('hidden');
+      return;
+    }
+    state.user = found;
+    resetFlightState();
+    showScreen('header');
+    toast(`أهلاً بك يا ${found.name}`, 'success');
+  });
+
+  document.getElementById('btn-logout').addEventListener('click', () => { state.user = null; showScreen('login'); });
+  document.getElementById('btn-back').addEventListener('click', () => showScreen(SCREEN_BACK[state.currentScreen] || 'header'));
+  document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => showScreen(btn.dataset.nav)));
+
+  // Fixed SUG prefix input
+  document.getElementById('inp-reg-suffix').addEventListener('input', (e) => {
+    const suf = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 2);
+    e.target.value = suf;
+    state.reg = 'SUG' + suf;
+    const d = detectAcFromReg(state.reg);
+    if (d) {
+      state.acType = d;
+      document.getElementById('inp-ac-type').value = d;
+      document.getElementById('hdr-ac-pill').textContent = d;
+    }
+  });
+
+  ['flight','date','shift','stand','time','orig','dest','si'].forEach(k => {
+    document.getElementById(`inp-${k}`).addEventListener('input', (e) => {
+      let v = (k === 'shift' || k === 'time') ? e.target.value : e.target.value.toUpperCase();
+      if (k === 'dest' || k === 'orig') v = v.replace(/[^A-Z]/g, '').slice(0, 3);
+      e.target.value = v;
+      state[k] = v;
+      if (k === 'flight' || k === 'date') updateFlightDupUI();
+    });
+  });
+
+  document.getElementById('inp-ac-type').addEventListener('change', (e) => {
+    state.acType = e.target.value;
+    document.getElementById('hdr-ac-pill').textContent = state.acType || 'غير محدد';
+  });
+
+  document.getElementById('btn-go-holds').addEventListener('click', () => {
+    if (updateFlightDupUI()) {
+      toast('لا يمكن المتابعة: رقم الرحلة مكرر في نفس اليوم', 'error');
+      return;
+    }
+    showScreen('holds');
+  });
+
+  document.getElementById('btn-new-flight').addEventListener('click', () => {
+    resetFlightState();
+    toast('تم تفريغ الرحلة', 'info');
+  });
+
+  document.querySelectorAll('.hold-tab-btn').forEach(btn => btn.addEventListener('click', () => { state.activeHoldTab = btn.dataset.holdTab; renderHolds(); }));
+
+  document.getElementById('p-serial').addEventListener('input', (e) => {
+    const val = String(e.target.value || '').replace(/\D/g, '').slice(0, 5);
+    e.target.value = val;
+    const errEl = document.getElementById('pos-err-msg');
+    if (val.length === 5) {
+      const dupPos = findDuplicateSerial(val, state.selectedPos);
+      if (dupPos) { e.target.classList.add('input-error'); errEl.textContent = `DUPLICATE ERROR: Serial ${val} already loaded in ${dupPos}`; errEl.classList.remove('hidden'); return; }
+    }
+    e.target.classList.remove('input-error'); errEl.classList.add('hidden');
+  });
+
+  document.getElementById('p-owner').addEventListener('input', (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3); });
+  document.getElementById('p-dest').addEventListener('input', (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3); });
+
+  document.getElementById('btn-pos-camera').addEventListener('click', () => {
+    const qrEl = document.getElementById('pos-qr-reader');
+    if (html5Scanner) { stopScanner(); return; }
+    qrEl.classList.remove('hidden');
+    if (window.Html5Qrcode) {
+      html5Scanner = new Html5Qrcode('pos-qr-reader');
+      html5Scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 220, height: 110 } }, (txt) => {
+        const clean = String(txt || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        const m = clean.match(/([A-Z]{3})(\d{4,5})([A-Z0-9]{2})?/);
+        if (m) { document.getElementById('p-type').value = m[1]; document.getElementById('p-serial').value = normalizeSerial(m[2]); if (m[3]) document.getElementById('p-owner').value = m[3]; }
+        else document.getElementById('p-serial').value = normalizeSerial(clean);
+        stopScanner(); toast('Barcode Scanned', 'success');
+      }, () => {}).catch(() => { toast('Camera blocked — enter 5 digits manually', 'error'); stopScanner(); });
+    }
+  });
+
+  document.getElementById('p-clear').addEventListener('click', () => { delete state.positions[state.selectedPos]; generateUCM(); showScreen('holds'); });
+
+  document.getElementById('p-save').addEventListener('click', () => {
+    const pos = state.selectedPos; const code = document.getElementById('p-code').value;
+    const serialEl = document.getElementById('p-serial'); const errEl = document.getElementById('pos-err-msg');
+    const serial = normalizeSerial(serialEl.value); serialEl.value = serial;
+    if (code !== 'N' && document.getElementById('p-type').value !== 'BULK' && serial) {
+      const dupPos = findDuplicateSerial(serial, pos);
+      if (dupPos) { serialEl.classList.add('input-error'); errEl.textContent = `DUPLICATE ERROR: Serial ${serial} already loaded in ${dupPos}`; errEl.classList.remove('hidden'); return; }
+    }
+    serialEl.classList.remove('input-error'); errEl.classList.add('hidden');
+    if (code === 'N') state.positions[pos] = { code: 'N' };
+    else if (serial || document.getElementById('p-type').value === 'BULK') {
+      state.positions[pos] = {
+        type: document.getElementById('p-type').value, serial,
+        owner: (document.getElementById('p-owner').value || 'MS').toUpperCase(),
+        weight: Number(document.getElementById('p-weight').value || 0),
+        dest: (document.getElementById('p-dest').value || state.dest || '').toUpperCase(), code
+      };
+    } else delete state.positions[pos];
+    saveCurrentToHistory(true); generateUCM(); toast(`Saved ${pos}`, 'success'); showScreen('holds');
+  });
+
+  document.getElementById('btn-save-lir-img').addEventListener('click', downloadFullLirImage);
+  document.getElementById('btn-save-lir-shift').addEventListener('click', () => saveCurrentToHistory(false));
+  document.getElementById('btn-copy-ucm').addEventListener('click', async () => {
+    const txt = document.getElementById('ucm-output').value;
+    try { await navigator.clipboard.writeText(txt); } catch (e) { const el = document.getElementById('ucm-output'); el.select(); document.execCommand('copy'); }
+    toast('تم نسخ برقية UCM', 'success');
+  });
+
+  document.getElementById('btn-hist-filter').addEventListener('click', renderHistoryByCode);
+
+  document.getElementById('btn-adm-save-user').addEventListener('click', () => {
+    const id = document.getElementById('adm-u-id').value.trim().toUpperCase();
+    const name = document.getElementById('adm-u-name').value.trim().toUpperCase();
+    const pass = document.getElementById('adm-u-pass').value.trim();
+    const role = document.getElementById('adm-u-role').value;
+    if (!id || !name || !pass) { toast('أكمل بيانات الموظف', 'error'); return; }
+    const list = getUsers(); const idx = list.findIndex(u => u.id === id);
+    if (idx >= 0) list[idx] = { id, name, pass, role }; else list.push({ id, name, pass, role });
+    saveUsers(list); renderAdminUsers();
+    document.getElementById('adm-u-id').value = ''; document.getElementById('adm-u-name').value = ''; document.getElementById('adm-u-pass').value = '';
+    toast('تم حفظ الموظف', 'success');
+  });
+});
+</script>
+</body>
+</html>
